@@ -1,0 +1,23 @@
+* Week 2 - AI Motor Monitor analogue interface study
+* Educational interface model only. Not a complete ESP32 or sensor macromodel.
+* ACS712 output model: 2.5 V zero-current offset plus 100 mV/A signal.
+.param IAMP=10
+VACS src 0 SIN(2.5 {0.1*IAMP} 50)
+R_TOP src adc_div 20k
+R_BOT adc_div 0 10k
+R_SER adc_div adc_in 1k
+C_ADC adc_in 0 100n
+* ADXL335 one-axis simplified output model: 1.5 V bias + 0.3 V/g.
+.param GAMP=0.5
+VACC acc_src 0 SIN(1.5 {0.3*GAMP} 30)
+R_ACC acc_src acc_in 1k
+C_ACC acc_in 0 100n
+.tran 0 200m 0 10u
+.meas TRAN IADC_MAX MAX V(adc_in)
+.meas TRAN IADC_MIN MIN V(adc_in)
+.meas TRAN VIB_MAX MAX V(acc_in)
+.meas TRAN VIB_MIN MIN V(acc_in)
+* For frequency-response study, comment .tran and use:
+*.ac dec 100 1 100k
+* Set the source AC amplitude to 1 for AC analysis.
+.end
